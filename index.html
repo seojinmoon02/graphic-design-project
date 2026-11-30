@@ -29,21 +29,18 @@ float fbm(vec2 p) { float v=0.,a=.5; for(int i=0;i<5;i++){v+=a*noise(p);p=mat2(1
 void main(){
  vec2 p=(gl_FragCoord.xy-.5*resolution)/min(resolution.x,resolution.y)*3.1;
  float t=phase*2.*PI;
- vec2 orbit=vec2(cos(t),sin(t));
- // A periodic rotation rather than a partial angular reset.
- float rot=t+sin(t)*.22*flow;
- p=mat2(cos(rot),-sin(rot),sin(rot),cos(rot))*p;
- p.y*=1.+.045*sin(t);
+ // Keep the artwork's orientation fixed; only radial waves and ink swell move.
+ p.y*=1.+.025*sin(t)*flow;
  float a=atan(p.y,p.x), r=length(p);
- vec2 q=p*3.+orbit*.32*flow+seed;
+ vec2 q=p*(3.+.18*sin(t)*flow)+vec2(.10*sin(t),.06*sin(2.*t))*flow+seed;
  float n=fbm(q), fine=fbm(q*7.);
- float wobble=.065*sin(a*3.+sin(t))+.035*sin(a*7.-cos(t));
- float radius=.76+wobble+.04*sin(t);
- float d=r-radius;
- float angular=fbm(vec2(cos(a),sin(a))*3.7+seed+orbit*.23);
+ float wobble=.065*sin(a*3.)*(1.+.3*sin(t)*flow)+.035*sin(a*7.)*(1.+.25*cos(t)*flow);
+ float radius=.76+wobble+.045*sin(t)*flow;
+ float d=r-radius+.024*sin(r*19.-2.*t)*flow;
+ float angular=fbm(vec2(cos(a),sin(a))*3.7+seed);
  float width=mix(.052,.165,angular)*density;
  if(mode>0.5 && mode<1.5) width*=1.7;
- if(mode>1.5) { width*=.58; d+=.055*sin(a*2.+sin(t)); }
+ if(mode>1.5) { width*=.58; d+=.055*sin(a*2.)*(1.+.3*sin(t)*flow); }
  float warp=(n-.5)*.19*flow+(fine-.5)*.045;
  float core=exp(-pow((d+warp)/width,2.))*smoothstep(.22,.67,angular+.18*n);
  float haze=exp(-pow((d+warp*.8)/(width*2.3),2.))*.26;
