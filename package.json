@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "tsc -b && vite build",
+    "build:standalone": "npm run build && node scripts/build-standalone.mjs",
+    "test:standalone": "npm run build:standalone && node scripts/check-standalone.mjs",
     "preview": "vite preview --host 0.0.0.0",
     "test": "playwright test"
   },
