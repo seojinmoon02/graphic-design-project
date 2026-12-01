@@ -9,7 +9,7 @@ export default function ExhibitionApp(){
  const host=useRef<HTMLDivElement>(null),engine=useRef<ReturnType<typeof createExhibition>|null>(null);
  const [desk,setDesk]=useState<Desk>(initial),[view,setView]=useState<View>('perspective'),[dimensions,setDimensions]=useState(true),[guides,setGuides]=useState(true),[error,setError]=useState(''),[notice,setNotice]=useState('');
  const [full,setFull]=useState(false),[artwork,setArtwork]=useState<Artwork>({}),[uploadTarget,setUploadTarget]=useState('poster-1');
- useEffect(()=>{let active=true;get<Artwork>('exhibition-artwork-rev04').then(saved=>{if(active&&saved)setArtwork(saved);}).catch(()=>{});return()=>{active=false;};},[]);
+ useEffect(()=>{let active=true;void (async()=>{try{const saved=await get<Artwork>('exhibition-artwork-rev04');if(active&&saved)setArtwork(saved);}catch{/* Storage can be unavailable in an embedded or file preview. */}})();return()=>{active=false;};},[]);
  const upload=async(file:File|undefined)=>{
   if(!file)return;
   if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>10*1024*1024){setNotice('PNG·JPG·WEBP 이미지, 10MB 이하 파일을 선택해 주세요.');return;}
@@ -25,7 +25,7 @@ export default function ExhibitionApp(){
    await set('exhibition-artwork-rev04',next);setNotice('이미지를 적용하고 이 브라우저에 저장했습니다.');
   }catch{setNotice('이미지를 적용하거나 브라우저에 저장하지 못했습니다.');}
  };
- const removeArtwork=async()=>{const next={...artwork};delete next[uploadTarget];setArtwork(next);await set('exhibition-artwork-rev04',next).catch(()=>{});};
+ const removeArtwork=async()=>{const next={...artwork};delete next[uploadTarget];setArtwork(next);try{await set('exhibition-artwork-rev04',next);}catch{/* Keep the current session usable without storage. */}};
  useEffect(()=>{
   if(!host.current)return;
   try{engine.current=createExhibition(host.current,desk,artwork);setError('');}catch(e){setError(e instanceof Error?e.message:String(e));return;}

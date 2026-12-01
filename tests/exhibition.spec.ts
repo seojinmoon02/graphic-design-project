@@ -78,3 +78,12 @@ test('poster and icon images apply independently and persist after reload',async
  await expect(page.locator('.exh-section-title').filter({hasText:'이미지 적용'})).toContainText('2/12');
  await expect(page.locator('.exh-error')).toHaveCount(0);
 });
+
+test('the exhibition remains visible when browser storage is denied',async({page})=>{
+ const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.addInitScript(()=>{Object.defineProperty(IDBFactory.prototype,'open',{value(){throw new DOMException('Storage denied','SecurityError');}});});
+ await page.goto('/');
+ await expect(page.getByRole('heading',{name:'첫 번째 공간.'})).toBeVisible();
+ await expect(page.locator('.exh-canvas canvas[data-cards="9"]')).toBeVisible();
+ expect(errors).toEqual([]);
+});
